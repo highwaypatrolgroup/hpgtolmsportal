@@ -653,13 +653,13 @@ async function resolveRole(u){const em=(u.email||"").toLowerCase();
   if(dn==="PENDING_NEW"){await FS.doc("wl/"+mid(em)).set({k:"wl",n:em,j:"{}",e:""});await ensureAcct(em,"licensee");try{await u.updateProfile({displayName:"DONE:"})}catch{}return{role:"licensee",email:em}}
   if(dn.indexOf("PENDING:")===0)return await claim(u,em,dn.slice(8));
   return{err:"notwl"}}catch(e){console.error(e);return{err:"net"}}}
-const appGate=r=>r&&r.role?(STAFF_APP?(r.role==="licensee"?"This is the staff portal. Licensees sign in at the main portal.":""):(r.role!=="licensee"?"Staff sign in at the Staff Portal (staff.html), not here.":"")):"";
+const appGate=r=>"";
 async function bootstrap(){
  if(!FB_ON){const a=document.getElementById("app");if(a)a.innerHTML='<div style="padding:40px;color:#fff;font:16px system-ui">Firebase is not configured. Fill in FIREBASE_CONFIG at the top of the script.</div>';return false}
  try{firebase.initializeApp(FIREBASE_CONFIG);FS=firebase.firestore();AUTH=firebase.auth();
   try{await AUTH.setPersistence(firebase.auth.Auth.Persistence.SESSION)}catch{}
   const u=await new Promise(r=>{const off=AUTH.onAuthStateChanged(x=>{off();r(x)})});
-  if(u){const r=await resolveRole(u);if(r.role&&appGate(r)){window.__gateMsg=appGate(r);setSess(null);await AUTH.signOut()}else if(r.role){setSess(r);await startSync(r.role,r.email)}else{setSess(null);await AUTH.signOut()}}else setSess(null)}
+  if(u&&STAFF_APP){setSess(null)}else if(u){const r=await resolveRole(u);if(r.role&&appGate(r)){window.__gateMsg=appGate(r);setSess(null);await AUTH.signOut()}else if(r.role){setSess(r);await startSync(r.role,r.email)}else{setSess(null);await AUTH.signOut()}}else setSess(null)}
  catch(e){console.error(e);setSess(null)}
  return true}
 const sess=()=>{try{return JSON.parse(sget("sessionStorage",S))}catch{return null}};
@@ -675,7 +675,7 @@ function fail(m){if(screen==="login")secLog("login",m);const e=$("#err");e.textC
 function view(h){const a=$("#app");a.innerHTML=h;document.body.classList.toggle("adm",h.indexOf('class="shell"')>-1)}
 
 let screen="login";
-function render(){{const o=document.getElementById("xov");if(o){o.remove();document.body.classList.remove("xlock")}}const s=sess();if(!s){const g=window.__gateMsg;window.__gateMsg=null;if(g)setTimeout(()=>toast(g,6000),300);return screen==="signup"?signup():login()}
+function render(){{const o=document.getElementById("xov");if(o){o.remove();document.body.classList.remove("xlock")}}const s=sess();if(!s){const g=window.__gateMsg;window.__gateMsg=null;if(g)setTimeout(()=>toast(g,6000),300);return STAFF_APP||screen==="signup"?signup():login()}
  const d=load(),gone=s.role==="staff"?!d.staff.includes(s.email):s.role==="officer"?!d.officers.includes(s.email):s.role==="licensee"?!d.whitelist.includes(s.email):false;
  if(gone){setSess(null);screen="login";login();return toast("Your access has been removed. Contact the administrator.")}
  s.role==="licensee"?portal(s.email):admin()}
@@ -684,14 +684,14 @@ function render(){{const o=document.getElementById("xov");if(o){o.remove();docum
 function login(){
  view(`<div class="auth"><button class="btn ghost sm lthm" id="lthm" type="button">◐ Theme</button><div class="lwrap"><div class="box glass in" id="f">
  <img class="logo" src="${LOGO}" alt="PNP Transportation Office">
- <h1 class="caps">TRANSPORTATION OFFICE</h1><p class="sub lms">${STAFF_APP?"STAFF PORTAL":"LMS PORTAL"}</p>
+ <h1 class="caps">TRANSPORTATION OFFICE</h1><p class="sub lms">LMS PORTAL</p>
  <div class="lfw" id="lf" inert><div class="lfi">${fld("u","Email","text",'autocomplete="username" autocapitalize="off"')}
  ${fld("p","Password","password",'autocomplete="current-password"')}<div class="fprow"><a class="fpl" id="fp" role="button" tabindex="0">Forgot password?</a></div></div></div>
  <div class="err" id="err"></div>
  <div class="bgrp"><button class="btn big reg" id="sg" type="button">Register now</button><button class="btn big out" id="go">Log in</button></div>
  <div class="gsep">or</div><button class="gbtn" id="gg" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
  <div class="hint" style="margin-top:28px"><a class="fpl" role="button" tabindex="0" data-legal="privacy">Privacy Policy</a> · <a class="fpl" role="button" tabindex="0" data-legal="terms">Terms of Service</a></div></div>
- <div class="lfoot">Licensing Management System<br><span>By <b>SOLID</b>GROUNDS STUDIO</span><br><a class="fpl" href="${STAFF_APP?"index.html":"staff.html"}" style="display:inline-block;margin-top:8px;color:#cfdcff">${STAFF_APP?"Licensee portal":"Staff portal"}</a></div></div></div>`);
+ <div class="lfoot">Licensing Management System<br><span>By <b>SOLID</b>GROUNDS STUDIO</span><br><a class="fpl" href="staff.html" style="display:inline-block;margin-top:8px;color:#cfdcff">Staff account registration</a></div></div></div>`);
  $("#lthm").onclick=togTheme;eyes();$("#fp").onclick=()=>forgot();$("#fp").onkeydown=e=>{if(e.key==="Enter")forgot()};$("#sg").onclick=()=>{screen="signup";render()};
  $("#gg").onclick=async()=>{const b=$("#gg");if(b.disabled)return;b.disabled=true;window.__gsi=true;
   try{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
@@ -727,7 +727,7 @@ function signup(){
  <label class="agc"><input type="checkbox" id="tos"><span>I agree to the <a class="fpl" role="button" tabindex="0" data-legal="terms">Terms of Service</a> and <a class="fpl" role="button" tabindex="0" data-legal="privacy">Privacy Policy</a>.</span></label>
  <div class="err" id="err"></div>
  <div class="bgrp"><button class="btn big reg" id="go">Register now</button><button class="btn big out" id="bk" type="button">Log in</button></div></div></div>`);
- eyes();$("#bk").onclick=()=>{screen="login";render()};
+ eyes();$("#bk").onclick=()=>{if(STAFF_APP){location.href="index.html";return}screen="login";render()};
  $("#go").onclick=()=>run();$$("#f input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")run()});const run=async()=>{
   const em=$("#e").value.trim().toLowerCase(),p1=$("#p1").value;
   if(!isGmail(em))return fail("Enter a valid @gmail.com address.");
@@ -738,6 +738,7 @@ function signup(){
   const btn=$("#go");btn.disabled=true;btn.textContent="Registering…";
   try{const cr=await AUTH.createUserWithEmailAndPassword(em,p1);await cr.user.updateProfile({displayName:st?"PENDING_STAFF":"PENDING_NEW"});await cr.user.sendEmailVerification();await AUTH.signOut()}
   catch(e){btn.disabled=false;btn.textContent="Register now";return fail(aerr(e))}
+  if(STAFF_APP){view(`<div class="auth"><div class="box glass in" id="f"><img class="logo" src="${LOGO}" alt="" style="width:84px;height:84px"><h1>Almost done</h1><p class="sub">Open the verification link we emailed you (check spam). Then wait for the administrator to approve your staff access, and log in at the main portal.</p><div class="bgrp"><a class="btn big out" href="index.html" style="text-align:center;text-decoration:none">Go to login</a></div></div></div>`);return}
   screen="login";render();toast("Almost done! Open the verification link we emailed you (check spam), then log in.",10000)}}
 
 /* ===== SHARED BAR ===== */
