@@ -1792,7 +1792,8 @@ window.onRemote=()=>{const s=sess();if(!s){const g=gGet();if($("#gm")&&$("#gx")&
  else if(s.role==="licensee"&&pview==="reg"&&!rf)portal(s.email);
  else if(s.role==="licensee"&&pview==="sup"&&supTab==="chat"){const v=($("#cm")||{}).value;portal(s.email);const m=$("#cm");if(m&&v)m.value=v}
  else if(s.role==="licensee"&&pview==="sup"&&supTab==="rpt"&&rpView!=="new"){const v=($("#rp_m")||{}).value;portal(s.email);const m=$("#rp_m");if(m&&v)m.value=v}
- else if(s.role!=="licensee"&&tab==="sup"){const e=$("#sm")||$("#rsm"),id=e&&e.id,v=e&&e.value;admin();if(id&&v){const m=$("#"+id);if(m)m.value=v}}};
+ else if(s.role!=="licensee"&&tab==="sup"){const e=$("#sm")||$("#rsm"),id=e&&e.id,v=e&&e.value;admin();if(id&&v){const m=$("#"+id);if(m)m.value=v}}
+ else if(s.role!=="licensee"&&(tab==="exam"||tab==="apps"||tab==="dash")&&!$(".modal")&&!$("#xov")&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")){({exam:examPanel,apps:appsPanel,dash})[tab]()}};
 
 let pview="home",lhave=null,lform=null;
 const PI={
