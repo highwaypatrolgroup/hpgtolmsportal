@@ -1794,7 +1794,8 @@ function guestChat(k){
  $("#gs").onclick=send;x.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
  $("#gr").onclick=()=>guestChat(k);$("#gc").onclick=()=>md.remove();$("#gn").onclick=()=>{sdel("localStorage",GK);forgot()}}
 window.onRemote=()=>{const s=sess();if(!s){const g=gGet();if($("#gm")&&$("#gx")&&g)guestChat(g.key);return}
- if(s.role==="licensee"&&pview==="vio"&&!$("#gm")){portal(s.email)}
+ if(s.role==="licensee"&&pview==="lic"&&!lform&&window.__ch&&(window.__ch.records||window.__ch.apps)){portal(s.email)}
+ else if(s.role==="licensee"&&pview==="vio"&&!$("#gm")){portal(s.email)}
  else if(s.role==="licensee"&&pview==="reg"&&!rf)portal(s.email);
  else if(s.role==="licensee"&&pview==="sup"&&supTab==="chat"){const v=($("#cm")||{}).value;portal(s.email);const m=$("#cm");if(m&&v)m.value=v}
  else if(s.role==="licensee"&&pview==="sup"&&supTab==="rpt"&&rpView!=="new"){const v=($("#rp_m")||{}).value;portal(s.email);const m=$("#rp_m");if(m&&v)m.value=v}
@@ -1858,7 +1859,7 @@ function renewCard(r,email){const A=myApps(load(),email).find(a=>a.kind==="renew
  else return"";
  return`<div class="pcard" style="margin-bottom:14px"><div class="prow2"><div><small>RENEWAL</small><div class="num" style="font-size:1rem">${ttl}</div></div><span class="pill ${pill}">${lab}</span></div><p class="note" style="margin:10px 0 0">${msg}</p>${btn}</div>`}
 const myApps=(d,e)=>d.apps.filter(a=>a.email===e).sort((a,b)=>b.id-a.id);
-function licHTML(r,email){const A=myApps(load(),email),last=A[0],busy=!!A.find(a=>a.status==="Pending"||a.status==="Changes requested"||a.status==="Exam required"||a.status==="Exam passed");
+function licHTML(r,email){const A=myApps(load(),email),last=A[0],busy=!!A.find(a=>a.status==="Pending"||a.status==="Changes requested"||a.status==="Exam required"||a.status==="Exam passed")||!!(r&&["review","exam","ok"].includes(rstage(r)));
  if(lform)return appForm();
  const stu=r&&r.type==="Student Permit",exp=r&&r.status==="Expired",have=r?(stu?(exp?"pexp":"permit"):(exp?"expired":"valid")):lhave;
  let h=renewCard(r,email);
@@ -1884,7 +1885,7 @@ function bindLic(email,r){const re=()=>{portal(email);window.scrollTo(0,0)};
  $$("[data-lh]").forEach(b=>b.onclick=()=>{lhave=b.dataset.lh||null;re()});
  $$("[data-rq]").forEach(b=>b.onclick=()=>{const x=load(),T=b.dataset.rq==="app"?x.apps.find(a=>a.id===+b.dataset.exid):x.records.find(y=>y.email===email);if(T){T.examLock=Object.assign(T.examLock||{date:today()},{req:true});save(x)}toast("Retake request sent to staff");re()});
  $$("[data-ex]").forEach(b=>b.onclick=()=>{rmode=b.dataset.ex;rapp=+b.dataset.exid||null;rstep="agree";qz=null;rres=null;pview="ren";re()});
- $$("[data-la]").forEach(b=>b.onclick=()=>{if(b.disabled)return;const k=b.dataset.la;if(k==="renew"&&r){pview="ren";rmode=null;rstep="docs";rdocs={med:null,lic:null,r2fa:null,d2fa:null};qz=null;re();return}
+ $$("[data-la]").forEach(b=>b.onclick=()=>{if(b.disabled)return;const k=b.dataset.la;if(k==="renew"&&r&&["review","exam","ok"].includes(rstage(r))){toast("Your renewal is already in progress");re();return}if(k==="renew"&&r){pview="ren";rmode=null;rstep="docs";rdocs={med:null,lic:null,r2fa:null,d2fa:null};qz=null;re();return}
   const l=myApps(load(),email).find(a=>a.photo)||{};lform={kind:k,name:(r&&r.name)||l.name||"",discord:(r&&r.discord)||l.discord||"",age:(r&&r.age)||l.age||"",sex:(r&&r.sex)||l.sex||"Male",nat:(r&&r.nat)||l.nat||"Filipino",restr:(r&&r.restr)||l.restr||[],photo:(r&&r.photo)||l.photo||"",sig:(r&&r.sig)||l.sig||"",med:"",lic:"",r2fa:"",d2fa:"",grp:"",prevNo:"",gName:"",gRel:"",gEmail:"",gsig:"",gok:false,tos:false};re()});
  $$("[data-ed]").forEach(b=>b.onclick=()=>{const a=myApps(load(),email).find(x=>x.id===+b.dataset.ed);if(a){lform=JSON.parse(JSON.stringify(a));re()}});
  const pr=$("#prenew");if(pr){pr.style.display="none";if(pr.nextElementSibling)pr.nextElementSibling.style.display="none"}
